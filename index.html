@@ -617,7 +617,7 @@ function renderPM() {
       <div class="stack">${!off && hasC ? `<div class="secbar"><span class="small muted">ข้อตรวจสภาพที่ปกติทั้งหมด กดปุ่มเดียวได้ แล้วค่อยแก้ข้อที่ผิดปกติ</span><button class="sm" data-act="allok" data-s="${si}" ${ro()}>✓ ปกติทุกข้อที่ยังว่าง</button></div>` : ''}${items}</div></details>`;
   }).join('');
   return `${back()}<h1>ใบตรวจเช็ค PM  ${esc(a.name)}</h1><p class="small muted">${esc(a.sys)}  ช่องตัวเลขที่ไม่ผ่านเกณฑ์จะขึ้นสีส้ม  ✓ ปกติ ✗ ผิดปกติ — ไม่เกี่ยวข้อง</p>
-  <section class="card"><div class="grid2">${fld('วันที่ตรวจ', 'date', cur.date, 'date')}${fld('เวลา', 'time', cur.time, 'time')}${fld('เลขที่ Work permit', 'permit', cur.permit)}${fld('ผู้ปฏิบัติงาน', 'workers', cur.workers)}${fld('เครื่องมือวัด (ยี่ห้อ/รุ่น)', 'instr', cur.instr)}${fld('เลขที่ใบสอบเทียบ', 'cal', cur.cal)}</div></section>
+  <section class="card"><div class="grid2">${fld('วันที่ตรวจ', 'date', cur.date, 'date')}${fld('เวลา', 'time', cur.time, 'time')}</div><div style="margin-top:8px">${fld('ผู้ปฏิบัติงาน (ใส่ได้หลายคน)', 'workers', cur.workers)}</div></section>
   <div id="pmAlert"></div>
   ${tabs}${multi ? `<div class="unithead">กำลังกรอก <b>${esc(a.units[sel])}</b> กรอกครบแล้วกดห้องถัดไปด้านบน หรือกด ช่องว่างถัดไป</div>` : ''}
   ${secs}
@@ -1007,8 +1007,8 @@ function pmBlocks(a, d) {
   }
   return [{ brk: true, doc: a.sheet }, titleBlock('ใบตรวจเช็คบำรุงรักษาระบบควบคุมอากาศปลอดเชื้อ (PM)', `พื้นที่ ${esc(a.name)}&nbsp;&nbsp;ระบบ${esc(a.sys)}&nbsp;&nbsp;แบบฟอร์ม ${a.code}`),
     { html: `<table class="dh"><colgroup><col style="width:${Math.min(pc[0], 100 - 16 - 22)}%"><col style="width:${Math.max(pc[1], 16)}%"><col></colgroup><tr><td colspan="3" style="white-space:nowrap;font-size:15px"><b>โครงการ:</b> ${esc(C.job)} ${esc(C.client)}</td></tr>${
-      [['สัญญาเลขที่', esc(C.contract || ''), 'งวด/เดือน', `งวดที่ ${monthObj().no}  ${esc(monthObj().name)}`], ['วันที่ตรวจ', esc(thDate(d?.date)), 'เวลา', esc(d?.time || '')], ['ผู้ปฏิบัติงาน', esc(d?.workers || ''), 'Work permit', esc(d?.permit || '')], ['เครื่องมือวัด', esc(d?.instr || ''), 'ใบสอบเทียบ', esc(d?.cal || '')]]
-        .map(([a1, v1, l2, v2]) => `<tr><td class="in"><b>${a1}:</b> ${v1}</td><td class="l">${l2}</td><td class="c">${v2}</td></tr>`).join('')}</table>` },
+      [['สัญญาเลขที่', esc(C.contract || ''), 'งวด/เดือน', `งวดที่ ${monthObj().no}  ${esc(monthObj().name)}`], ['วันที่ตรวจ', esc(thDate(d?.date)), 'เวลา', esc(d?.time || '')], ['ผู้ปฏิบัติงาน', esc(d?.workers || '')]]
+        .map(([a1, v1, l2, v2]) => l2 === undefined ? `<tr><td class="in" colspan="3"><b>${a1}:</b> ${v1}</td></tr>` : `<tr><td class="in"><b>${a1}:</b> ${v1}</td><td class="l">${l2}</td><td class="c">${v2}</td></tr>`).join('')}</table>` },
     { table: 1, cls: n > 2 ? 'pms' : '', cols, head: `<tr><th>รายการตรวจ (ค่าที่วัด / ✓ ปกติ ✗ ผิดปกติ)</th><th>เกณฑ์ / หน่วย</th>${a.units.map(u => `<th>${esc(u).replace(/^(URI|FC Isolate) /, '$1<br>')}</th>`).join('')}<th>หมายเหตุ</th></tr>`, rows },
     { html: `<div class="note">ช่องตัวเลข = ค่าที่วัดได้  ✓ ปกติ  ✗ ผิดปกติ  — ไม่เกี่ยวข้อง/ไม่ถึงรอบ  ช่องสีส้ม = ไม่ผ่านเกณฑ์</div>` },
     { html: kv([['ปัญหาที่พบ', d?.problems || ''], ['การแก้ไข / ข้อเสนอแนะ', d?.fix || ''], ['คำแนะนำแก่เจ้าหน้าที่', d?.advice || ''], ['ความเรียบร้อย', `${d?.clean ? '☑' : '☐'} ทำความสะอาดพื้นที่แล้ว   ${d?.normal ? '☑' : '☐'} ระบบทำงานปกติ`]]) },
